@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { bid, nextItem, withdraw } from './auction.js'
+import { canBuy, changePrice, nextItem, sellTo } from './auction.js'
 import * as M from './match.js'
 
 const names = ['Ada', 'Can']
@@ -11,7 +11,7 @@ const started = () => M.startGame(M.newMatch(), { names, categoryId: 'giyim' })
 function played(match) {
   let m = match
   while (m.auction.phase !== 'done') {
-    m = M.updateAuction(m, m.auction.phase === 'sold' ? nextItem : withdraw)
+    m = M.updateAuction(m, (a) => nextItem(sellTo(a, canBuy(a, 0) ? 0 : 1)))
   }
   return m
 }
@@ -44,12 +44,11 @@ test('ürünler bitmeden hakem kararı işlenmez', () => {
   expect(M.recordVerdict(m, verdict(80, 60))).toBe(m)
 })
 
-test('yeni oyunda isimler ve puanlar kalır, ilk sıra diğer oyuncuya geçer', () => {
+test('yeni oyunda isimler ve puanlar kalır', () => {
   let m = M.chooseNextGame(M.recordVerdict(played(started()), verdict(80, 60)))
   expect(m).toMatchObject({ screen: 'setup', auction: null, points: [3, 0] })
   m = M.startGame(m, { names: ['Başka', 'Biri', 'Daha'], categoryId: 'arabalar' })
   expect(m).toMatchObject({ names, points: [3, 0] })
-  expect(m.auction.turn).toBe(1)
   m = M.recordVerdict(played(m), verdict(50, 51))
   expect(m.points).toEqual([4, 1])
 })
@@ -69,10 +68,10 @@ test('Bitir finale götürür, baştan başlayınca puanlar silinir, isimler kal
 
 describe('kaldığı yerden devam', () => {
   test('kaydedilen oyun aynen geri gelir', () => {
-    const m = M.updateAuction(started(), (a) => bid(a, 4))
+    const m = M.updateAuction(started(), (a) => changePrice(a, 4))
     expect(M.deserialize(M.serialize(m))).toEqual(m)
   })
-  test.each([null, '', '{bozuk', '{}', '{"version":999}', 'null'])('bozuk kayıt %s yok sayılır', (raw) => {
+  test.each([null, '', '{bozuk', '{}', '{"version":999}', '{"version":1,"screen":"play"}', 'null'])('bozuk kayıt %s yok sayılır', (raw) => {
     expect(M.deserialize(raw)).toBeNull()
   })
   test('artık olmayan ürün içeren kayıt yok sayılır', () => {

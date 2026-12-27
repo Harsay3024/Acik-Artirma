@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import Paddle from '../components/Paddle.jsx'
-import { Valance } from '../components/Stage.jsx'
+import Valance from '../components/Valance.jsx'
 import { findItem } from '../data/categories.js'
 import { askJudge } from '../judge/client.js'
 import { buildRequest } from '../judge/contract.js'
@@ -36,11 +35,11 @@ export default function Collected({ match, onVerdict }) {
         <div className="collections">
           {auction.players.map((player, seat) => (
             <section key={seat}>
-              <h2><Paddle seat={seat} size={28} /> {names[seat]} <span className="money">{player.money} TL kaldı</span></h2>
+              <h2>{names[seat]} <span className="money">{player.money} TL kaldı</span></h2>
               <ul>
                 {player.items.map(({ id, price }) => (
                   <li key={id}>
-                    <span aria-hidden="true">{findItem(id).emoji}</span> {findItem(id).name}
+                    {findItem(id).name}
                     <span className="money">{price} TL</span>
                   </li>
                 ))}

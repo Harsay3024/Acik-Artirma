@@ -11,12 +11,11 @@ test('ilk beşinin her birinde 25 ürün, Karışık’ta hepsi olur', () => {
   for (const c of CATEGORIES) expect(itemIdsOf(c.id)).toHaveLength(c.id === MIXED ? 125 : 25)
 })
 
-test('ürünlerin adı ve kimliği tekrar etmez, emojisi ve gizli puanı vardır', () => {
+test('ürünlerin adı ve kimliği tekrar etmez, gizli puanı vardır', () => {
   const items = itemIdsOf(MIXED).map(findItem)
   expect(new Set(items.map((i) => i.id)).size).toBe(125)
   expect(new Set(items.map((i) => i.name)).size).toBe(125)
   for (const i of items) {
-    expect(i.emoji).toMatch(/\p{Extended_Pictographic}/u)
     expect(i.score).toBeGreaterThanOrEqual(0)
     expect(i.score).toBeLessThanOrEqual(100)
   }

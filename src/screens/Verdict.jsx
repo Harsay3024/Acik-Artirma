@@ -1,6 +1,5 @@
-import Paddle from '../components/Paddle.jsx'
 import ScoreTable from '../components/ScoreTable.jsx'
-import { Valance } from '../components/Stage.jsx'
+import Valance from '../components/Valance.jsx'
 import { findItem } from '../data/categories.js'
 import { compareAll, pointsFrom, standings } from '../game/scoring.js'
 
@@ -19,9 +18,6 @@ export default function Verdict({ match, onNewGame, onFinish }) {
     <main className="page">
       <header className="poster short">
         <Valance />
-        <div className="poster-paddles" aria-hidden="true">
-          {winners.map(({ seat }) => <Paddle key={seat} seat={seat} size={54} />)}
-        </div>
         <h1>{winners.length === 1 ? `${names[winners[0].seat]} kazandı` : 'Berabere!'}</h1>
         {SOURCES[verdict.source] && <p>{SOURCES[verdict.source]}</p>}
       </header>
@@ -31,12 +27,12 @@ export default function Verdict({ match, onNewGame, onFinish }) {
             const { score, comment, best, worst } = verdict.results[seat]
             return (
               <section key={seat} className={`seat-${seat}`}>
-                <h2><Paddle seat={seat} size={28} /> {names[seat]} <strong>{score}</strong></h2>
+                <h2>{names[seat]} <strong>{score}</strong></h2>
                 <div className="bar" aria-hidden="true"><span style={{ width: `${score}%` }} /></div>
                 <p>{comment}</p>
                 <dl>
-                  <div><dt>En iyi</dt><dd>{findItem(best).emoji} {findItem(best).name}</dd></div>
-                  <div><dt>En zayıf</dt><dd>{findItem(worst).emoji} {findItem(worst).name}</dd></div>
+                  <div><dt>En iyi</dt><dd>{findItem(best).name}</dd></div>
+                  <div><dt>En zayıf</dt><dd>{findItem(worst).name}</dd></div>
                 </dl>
               </section>
             )

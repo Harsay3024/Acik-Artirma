@@ -4,7 +4,7 @@ import { MIXED, drawItems, findItem, isCategory } from '../data/categories.js'
 import { SLOTS, createAuction } from './auction.js'
 import { compareAll, pointsFrom } from './scoring.js'
 
-const VERSION = 1
+const VERSION = 2
 const SCREENS = ['setup', 'play', 'verdict', 'final']
 
 export function newMatch(names = ['', '']) {
@@ -43,7 +43,6 @@ export function startGame(match, { names, categoryId }) {
     auction: createAuction({
       playerCount: players.length,
       items: drawItems(categoryId, players.length * SLOTS),
-      firstSeat: match.gamesPlayed % players.length,
     }),
   }
 }

@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import Paddle from '../components/Paddle.jsx'
 import ScoreTable from '../components/ScoreTable.jsx'
-import { Valance } from '../components/Stage.jsx'
+import Valance from '../components/Valance.jsx'
 import { CATEGORIES } from '../data/categories.js'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../game/auction.js'
 import { hasDuplicate } from '../game/match.js'
@@ -21,9 +20,6 @@ export default function Setup({ match, onStart, onFinish }) {
     <main className="page">
       <header className="poster">
         <Valance />
-        <div className="poster-paddles" aria-hidden="true">
-          {names.map((_, seat) => <Paddle key={seat} seat={seat} size={54} />)}
-        </div>
         <h1>{isFirst ? '20 TL Açık Artırma' : 'Yeni oyun'}</h1>
         <p>
           {isFirst
@@ -37,7 +33,6 @@ export default function Setup({ match, onStart, onFinish }) {
             <legend>Kimler oynuyor?</legend>
             {names.map((name, seat) => (
               <div className="name-row" key={seat}>
-                <Paddle seat={seat} size={30} />
                 <input
                   id={`oyuncu-${seat + 1}`}
                   aria-label={`${seat + 1}. oyuncunun adı`}
@@ -85,7 +80,6 @@ export default function Setup({ match, onStart, onFinish }) {
                   checked={categoryId === c.id}
                   onChange={() => setCategoryId(c.id)}
                 />
-                <span aria-hidden="true">{c.emoji}</span>
                 {c.name}
               </label>
             ))}
