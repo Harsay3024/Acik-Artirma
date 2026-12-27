@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest'
-import { canBuy, changePrice, createAuction, maxPrice, nextItem, sellTo, undoSale } from './auction.js'
+import {
+  canBuy, canTrade, changePrice, createAuction, maxPrice, nextItem, ownerOf, sellTo, trade, undoLast,
+} from './auction.js'
 
 const start = (playerCount) =>
   createAuction({ playerCount, items: Array.from({ length: playerCount * 5 }, (_, i) => `u${i + 1}`) })
@@ -55,11 +57,21 @@ describe('satış', () => {
 
   test('geri alınca para ve ürün döner, fiyat kalır', () => {
     const before = changePrice(start(2), 6)
-    expect(undoSale(sellTo(before, 1))).toEqual(before)
+    expect(undoLast(sellTo(before, 1))).toEqual(before)
   })
 
-  test('satılmamış ürün geri alınamaz', () => {
-    expect(() => undoSale(start(2))).toThrow()
+  test('sıradaki ürüne geçilse de son satış geri alınır', () => {
+    const before = changePrice(start(2), 6)
+    expect(undoLast(changePrice(nextItem(sellTo(before, 1)), 3))).toEqual(before)
+  })
+
+  test('satışlar sondan başa tek tek geri alınır', () => {
+    const a = sellNext(sellNext(start(2), 0, 4), 1, 2)
+    expect(undoLast(undoLast(a))).toMatchObject({ index: 0, price: 4, phase: 'bidding' })
+  })
+
+  test('hiç satış yoksa geri alınamaz', () => {
+    expect(() => undoLast(start(2))).toThrow()
   })
 
   test('kalan her boş yer için 1 TL ayrılır', () => {
@@ -78,6 +90,51 @@ describe('satış', () => {
     expect(canBuy(a, 0)).toBe(false)
     expect(maxPrice(a)).toBe(1)
     expect(changePrice(a, 1).price).toBe(1)
+  })
+})
+
+describe('karşıya satış', () => {
+  // u1 0'da (5 TL), sıradaki ürün u2
+  const owned = () => sellNext(start(2), 0, 5)
+
+  test('ürün alıcıya, para satana geçer', () => {
+    const a = trade(owned(), { from: 0, itemId: 'u1', to: 1, price: 7 })
+    expect(a.players).toEqual([
+      { money: 22, items: [] },
+      { money: 13, items: [{ id: 'u1', price: 7 }] },
+    ])
+    expect(a).toMatchObject({ phase: 'bidding', index: 1 })
+  })
+
+  test('geri alınır', () => {
+    const before = owned()
+    expect(undoLast(trade(before, { from: 0, itemId: 'u1', to: 1, price: 7 }))).toEqual(before)
+  })
+
+  test('alıcının parası yetmiyorsa, listesi doluysa veya ürün satanda değilse olmaz', () => {
+    const a = owned()
+    expect(canTrade(a, { from: 0, itemId: 'u1', to: 1, price: 17 })).toBe(false)
+    expect(canTrade(a, { from: 0, itemId: 'u1', to: 1, price: 0 })).toBe(false)
+    expect(canTrade(a, { from: 0, itemId: 'u1', to: 0, price: 1 })).toBe(false)
+    expect(canTrade(a, { from: 0, itemId: 'u2', to: 1, price: 1 })).toBe(false)
+    let full = a
+    for (let i = 0; i < 5; i++) full = sellNext(full, 1)
+    expect(canTrade(full, { from: 0, itemId: 'u1', to: 1, price: 1 })).toBe(false)
+    expect(() => trade(a, { from: 0, itemId: 'u2', to: 1, price: 1 })).toThrow()
+  })
+
+  test('masadaki fiyat kimsenin veremeyeceği yerde kalmaz', () => {
+    const a = changePrice(sellNext(start(2), 0, 10), 15)
+    expect(a.price).toBe(16)
+    const b = trade(a, { from: 0, itemId: 'u1', to: 1, price: 12 })
+    expect(b.price).toBeLessThanOrEqual(maxPrice(b))
+  })
+
+  test('ürünün sahibi satıştan sonra değişir', () => {
+    const a = owned()
+    expect(ownerOf(a, 'u1')).toBe(0)
+    expect(ownerOf(a, 'u2')).toBe(-1)
+    expect(ownerOf(trade(a, { from: 0, itemId: 'u1', to: 1, price: 1 }), 'u1')).toBe(1)
   })
 })
 
@@ -107,12 +164,19 @@ test('rastgele oynanan oyunlar hep kurallara uygun biter', () => {
       a = changePrice(a, Math.floor(random() ** 3 * 20))
       const buyers = a.players.map((_, seat) => seat).filter((seat) => canBuy(a, seat))
       expect(buyers.length).toBeGreaterThan(0)
-      a = nextItem(sellTo(a, buyers[Math.floor(random() * buyers.length)]))
+      a = sellTo(a, buyers[Math.floor(random() * buyers.length)])
+      const from = Math.floor(random() * n)
+      const offer = {
+        from, to: Math.floor(random() * n), price: 1 + Math.floor(random() * 6),
+        itemId: a.players[from].items[0]?.id,
+      }
+      if (random() < 0.4 && canTrade(a, offer)) a = trade(a, offer)
+      a = nextItem(a)
     }
     for (const p of a.players) {
       expect(p.items).toHaveLength(5)
       expect(p.money).toBeGreaterThanOrEqual(0)
-      expect(p.money + p.items.reduce((sum, i) => sum + i.price, 0)).toBe(20)
     }
+    expect(new Set(a.players.flatMap((p) => p.items.map((i) => i.id))).size).toBe(n * 5)
   }
 })

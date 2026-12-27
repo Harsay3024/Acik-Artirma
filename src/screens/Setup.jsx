@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import ScoreTable from '../components/ScoreTable.jsx'
-import Valance from '../components/Valance.jsx'
 import { CATEGORIES } from '../data/categories.js'
 import { MAX_PLAYERS, MIN_PLAYERS } from '../game/auction.js'
 import { hasDuplicate } from '../game/match.js'
@@ -19,7 +18,6 @@ export default function Setup({ match, onStart, onFinish }) {
   return (
     <main className="page">
       <header className="poster">
-        <Valance />
         <h1>{isFirst ? '20 TL Açık Artırma' : 'Yeni oyun'}</h1>
         <p>
           {isFirst
@@ -32,7 +30,7 @@ export default function Setup({ match, onStart, onFinish }) {
           <fieldset>
             <legend>Kimler oynuyor?</legend>
             {names.map((name, seat) => (
-              <div className="name-row" key={seat}>
+              <div className={`name-row seat-${seat}`} key={seat}>
                 <input
                   id={`oyuncu-${seat + 1}`}
                   aria-label={`${seat + 1}. oyuncunun adı`}

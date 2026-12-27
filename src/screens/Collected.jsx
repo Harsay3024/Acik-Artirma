@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import Valance from '../components/Valance.jsx'
 import { findItem } from '../data/categories.js'
 import { askJudge } from '../judge/client.js'
 import { buildRequest } from '../judge/contract.js'
@@ -26,15 +25,14 @@ export default function Collected({ match, onVerdict }) {
 
   return (
     <main className="page">
-      <header className="poster short">
-        <Valance />
+      <header className="poster">
         <h1>Ürünler bitti</h1>
         <p>Hakem yalnızca ürünlere bakar, kimin ne harcadığını bilmez.</p>
       </header>
       <div className="content">
         <div className="collections">
           {auction.players.map((player, seat) => (
-            <section key={seat}>
+            <section key={seat} className={`seat-${seat}`}>
               <h2>{names[seat]} <span className="money">{player.money} TL kaldı</span></h2>
               <ul>
                 {player.items.map(({ id, price }) => (

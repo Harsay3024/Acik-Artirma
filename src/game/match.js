@@ -4,7 +4,7 @@ import { MIXED, drawItems, findItem, isCategory } from '../data/categories.js'
 import { SLOTS, createAuction } from './auction.js'
 import { compareAll, pointsFrom } from './scoring.js'
 
-const VERSION = 2
+const VERSION = 3
 const SCREENS = ['setup', 'play', 'verdict', 'final']
 
 export function newMatch(names = ['', '']) {
@@ -82,15 +82,21 @@ export function serialize(match) {
   return JSON.stringify(match)
 }
 
-/** Kayıt bozuksa veya eski bir sürümdense null döner. */
+/** Kayıt bozuksa null döner. Oyundaki bir ürün artık yoksa yalnızca o oyun silinir. */
 export function deserialize(raw) {
   try {
-    const match = JSON.parse(raw)
+    const match = upgrade(JSON.parse(raw))
     if (match?.version !== VERSION || !SCREENS.includes(match.screen)) return null
     if (!isCategory(match.categoryId)) return null
-    if (match.auction && !match.auction.items.every(findItem)) return null
+    if (match.auction && !match.auction.items.every(findItem)) return chooseNextGame(match)
     return match
   } catch {
     return null
   }
+}
+
+/** 2. sürümde satış geçmişi yoktu. */
+function upgrade(match) {
+  if (match?.version !== 2) return match
+  return { ...match, version: VERSION, auction: match.auction && { ...match.auction, history: [] } }
 }

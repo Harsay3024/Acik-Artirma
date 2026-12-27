@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { changePrice, nextItem, sellTo, undoSale } from './game/auction.js'
 import {
   abandonGame, chooseNextGame, finish, newMatch, recordVerdict, restart, startGame, updateAuction,
 } from './game/match.js'
@@ -10,7 +9,7 @@ import Final from './screens/Final.jsx'
 import Setup from './screens/Setup.jsx'
 import Verdict from './screens/Verdict.jsx'
 
-// Çift dokunuş, satıştan sonra beliren düğmelere de basmış sayılmasın.
+// Çift dokunuş iki satış ya da iki geri alma sayılmasın.
 const TAP_GUARD_MS = 350
 
 export default function App() {
@@ -29,11 +28,12 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [view])
 
-  const updateOnce = (change) => {
+  const changeAuction = (change) => setMatch((current) => updateAuction(current, change))
+  const changeOnce = (change) => {
     const now = performance.now()
     if (now - lastTap.current < TAP_GUARD_MS) return
     lastTap.current = now
-    setMatch(updateAuction(match, change))
+    changeAuction(change)
   }
 
   switch (view) {
@@ -41,11 +41,10 @@ export default function App() {
       return (
         <Auction
           match={match}
-          onPrice={(delta) => setMatch((current) => updateAuction(current, (a) => changePrice(a, delta)))}
-          onSell={(seat) => updateOnce((a) => sellTo(a, seat))}
-          onUndo={() => updateOnce(undoSale)}
-          onNext={() => updateOnce(nextItem)}
-          onLeave={() => setMatch(abandonGame(match))}
+          onPrice={changeAuction}
+          onAct={changeOnce}
+          onStart={(categoryId) => setMatch(startGame(match, { names: match.names, categoryId }))}
+          onMenu={() => setMatch(abandonGame(match))}
         />
       )
     case 'done':

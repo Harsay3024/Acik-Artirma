@@ -1,5 +1,4 @@
 import ScoreTable from '../components/ScoreTable.jsx'
-import Valance from '../components/Valance.jsx'
 import { findItem } from '../data/categories.js'
 import { compareAll, pointsFrom, standings } from '../game/scoring.js'
 
@@ -16,8 +15,7 @@ export default function Verdict({ match, onNewGame, onFinish }) {
   const byScore = scores.map((_, seat) => seat).sort((a, b) => scores[b] - scores[a])
   return (
     <main className="page">
-      <header className="poster short">
-        <Valance />
+      <header className="poster">
         <h1>{winners.length === 1 ? `${names[winners[0].seat]} kazandı` : 'Berabere!'}</h1>
         {SOURCES[verdict.source] && <p>{SOURCES[verdict.source]}</p>}
       </header>

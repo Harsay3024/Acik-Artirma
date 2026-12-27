@@ -1,6 +1,6 @@
 # 20 TL Açık Artırma
 
-2-4 arkadaşın tek telefondan oynadığı açık artırma oyunu. Herkesin 20 TL sanal parası var. Ürünler tek tek çıkar, teklifler sesli verilir. Telefonu tutan kişi fiyatı + ve − ile ayarlar, kazanan oyuncuya dokunup ürünü ona satar. Herkes 5 ürün toplar, sonunda hakem not verir.
+2-4 arkadaşın tek telefondan veya bilgisayardan oynadığı açık artırma oyunu. Herkesin 20 TL sanal parası var. Ürünler tek tek çıkar, teklifler sesli verilir. Oyunu yöneten kişi kazananı seçer, fiyatı + ve − ile ayarlar ve "Sat"a basar. Oyuncular aldıkları ürünü birbirine de satabilir ("Karşıya sat"). Klavyede N sıradaki ürüne geçer, Esc menüyü açar. Herkes 5 ürün toplar, sonunda hakem not verir.
 
 ## Çalıştırma
 

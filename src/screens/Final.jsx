@@ -1,5 +1,4 @@
 import ScoreTable from '../components/ScoreTable.jsx'
-import Valance from '../components/Valance.jsx'
 import { standings } from '../game/scoring.js'
 
 const list = new Intl.ListFormat('tr')
@@ -9,8 +8,7 @@ export default function Final({ match, onRestart }) {
   const winners = standings(points).filter((row) => row.rank === 1)
   return (
     <main className="page">
-      <header className="poster tall">
-        <Valance />
+      <header className="poster">
         <h1>{list.format(winners.map(({ seat }) => names[seat]))}</h1>
         <p>{winners.length === 1 ? '1. oldu' : 'birinciliği paylaştı'}, {gamesPlayed} oyunda {winners[0].points} puan.</p>
       </header>

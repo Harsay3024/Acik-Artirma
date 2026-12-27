@@ -74,9 +74,16 @@ describe('kaldığı yerden devam', () => {
   test.each([null, '', '{bozuk', '{}', '{"version":999}', '{"version":1,"screen":"play"}', 'null'])('bozuk kayıt %s yok sayılır', (raw) => {
     expect(M.deserialize(raw)).toBeNull()
   })
-  test('artık olmayan ürün içeren kayıt yok sayılır', () => {
+  test('önceki sürümün kaydı isim, puan ve ürünleriyle açılır', () => {
     const m = started()
+    const { history, ...auction } = m.auction
+    expect(M.deserialize(JSON.stringify({ ...m, version: 2, auction }))).toEqual(m)
+  })
+  test('artık olmayan ürün içeren oyun silinir, isimler ve puanlar kalır', () => {
+    const m = { ...started(), points: [3, 1], gamesPlayed: 1 }
     const old = { ...m, auction: { ...m.auction, items: ['silinmis', ...m.auction.items.slice(1)] } }
-    expect(M.deserialize(M.serialize(old))).toBeNull()
+    expect(M.deserialize(M.serialize(old))).toMatchObject({
+      screen: 'setup', auction: null, names, points: [3, 1], gamesPlayed: 1,
+    })
   })
 })

@@ -17,7 +17,7 @@ export function createAuction({ playerCount, items }) {
     throw new Error(`${playerCount * SLOTS} ürün gerekli`)
   }
   const players = Array.from({ length: playerCount }, () => ({ money: START_MONEY, items: [] }))
-  return { phase: 'bidding', items, players, index: 0, price: START_PRICE, sale: null }
+  return { phase: 'bidding', items, players, index: 0, price: START_PRICE, sale: null, history: [] }
 }
 
 /** Oyuncunun verebileceği en yüksek fiyat: kalan diğer boş yerlerin her biri için 1 TL ayrılır. */
@@ -52,25 +52,52 @@ export function sellTo(auction, seat) {
     phase: 'sold',
     sale: { winner: seat, price },
     players: replaceAt(auction.players, seat, (p) => ({ money: p.money - price, items: [...p.items, item] })),
+    history: remember(auction),
   }
 }
 
-/** Son satışı geri alır: yanlış oyuncuya dokunulduysa. */
-export function undoSale(auction) {
-  if (auction.phase !== 'sold') throw new Error('Geri alınacak satış yok')
-  const { winner, price } = auction.sale
-  return {
-    ...auction,
-    phase: 'bidding',
-    sale: null,
-    players: replaceAt(auction.players, winner, (p) => ({ money: p.money + price, items: p.items.slice(0, -1) })),
-  }
+/** Oyuncu, aldığı bir ürünü başka bir oyuncuya satabilir mi? Alıcıda boş yer ve para olmalı. */
+export function canTrade(auction, { from, itemId, to, price }) {
+  return (
+    from !== to &&
+    price >= START_PRICE &&
+    price <= maxBid(auction.players[to]) &&
+    ownerOf(auction, itemId) === from
+  )
+}
+
+/** Karşıya satış: ürün alıcıya, para satana geçer. Masadaki ürün etkilenmez. */
+export function trade(auction, offer) {
+  if (!canTrade(auction, offer)) throw new Error('Bu satış yapılamaz')
+  const { from, itemId, to, price } = offer
+  const players = auction.players.map((p, seat) => {
+    if (seat === from) return { money: p.money + price, items: p.items.filter((i) => i.id !== itemId) }
+    if (seat === to) return { money: p.money - price, items: [...p.items, { id: itemId, price }] }
+    return p
+  })
+  const next = { ...auction, players, history: remember(auction) }
+  return next.phase === 'bidding' ? changePrice(next, 0) : next
+}
+
+/** Ürünü elinde tutan oyuncunun sırası, kimsede değilse -1. */
+export function ownerOf(auction, itemId) {
+  return auction.players.findIndex((p) => p.items.some((item) => item.id === itemId))
+}
+
+/** Son satışı geri alır ve o anki ürüne döner. Art arda çağrılınca satışlar sondan başa silinir. */
+export function undoLast(auction) {
+  if (auction.history.length === 0) throw new Error('Geri alınacak satış yok')
+  return { ...auction, ...auction.history.at(-1), history: auction.history.slice(0, -1) }
 }
 
 export function nextItem(auction) {
   if (auction.phase !== 'sold') throw new Error('Ürün henüz satılmadı')
   if (auction.index + 1 === auction.items.length) return { ...auction, phase: 'done' }
   return { ...auction, phase: 'bidding', index: auction.index + 1, price: START_PRICE, sale: null }
+}
+
+function remember({ phase, players, index, price, sale, history }) {
+  return [...history, { phase, players, index, price, sale }]
 }
 
 function replaceAt(list, index, change) {
